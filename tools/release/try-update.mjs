@@ -5,6 +5,7 @@
 // The old copy gets a key and an address of its own, so this needs no secrets. It replaces an installed
 // Piaz Sweep, so it only runs on the machines of GitHub Actions.
 import { execFileSync, spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
@@ -53,23 +54,33 @@ const server = createServer((req, res) => {
 });
 await new Promise(r => server.listen(PORT, '127.0.0.1', r));
 
+// GitHub's Windows machines run everything as administrator, where the app leaves updates alone. So there the
+// old copy belongs to an ordinary user, made for this.
+const user = 'sweep-user', password = 'Aa1!' + randomBytes(5).toString('hex');
+const asUser = (path, args) => run('pwsh', ['-NoProfile', '-NonInteractive', '-Command',
+  `$c = New-Object PSCredential('.\\${user}', (ConvertTo-SecureString $env:SWEEP_PASSWORD -AsPlainText -Force)); `
+  + `Start-Process '${path}' ${args ? `-ArgumentList '${args}'` : ''} -Credential $c -LoadUserProfile -UseNewEnvironment -WorkingDirectory C:\\`],
+{ env: { ...process.env, SWEEP_PASSWORD: password } });
+
 // The old copy.
-const app = windows ? join(process.env.LOCALAPPDATA, 'Piaz Sweep') : join(homedir(), 'Applications/Piaz Sweep.app');
+const app = windows ? `C:\\Users\\${user}\\AppData\\Local\\Piaz Sweep` : join(homedir(), 'Applications/Piaz Sweep.app');
 const exe = join(app, windows ? 'piaz-sweep-app.exe' : 'Contents/MacOS/piaz-sweep-app');
-if (windows) run(old, ['/S']);
-else run('ditto', [old, app]);
+if (windows) {
+  run('net', ['user', user, password, '/add']);
+  const setup = 'C:\\Users\\Public\\old-setup.exe'; // where that user can read it
+  copyFileSync(old, setup);
+  asUser(setup, '/S');
+} else run('ditto', [old, app]);
 const installed = () => {
   if (!existsSync(exe)) return '';
-  return windows ? run('powershell', ['-NoProfile', '-Command', `(Get-Item '${exe}').VersionInfo.ProductVersion`])
+  return windows ? run('pwsh', ['-NoProfile', '-Command', `(Get-Item '${exe}').VersionInfo.ProductVersion`])
     : run('plutil', ['-extract', 'CFBundleShortVersionString', 'raw', join(app, 'Contents/Info.plist')]);
 };
 const running = () => {
   try { return run(...(windows ? ['tasklist', ['/NH', '/FI', 'IMAGENAME eq piaz-sweep-app.exe']] : ['pgrep', ['-lf', exe]])).includes('piaz-sweep-app'); } catch { return false; }
 };
-await until('version 0.0.1 is installed', 30, () => installed() === '0.0.1');
-
-// GitHub's Windows machines run everything as administrator, where the app leaves updates alone.
-if (windows) run('runas', ['/trustlevel:0x20000', `"${exe}"`], { windowsVerbatimArguments: true });
+await until('version 0.0.1 is installed', 60, () => installed() === '0.0.1' && (!windows || existsSync(join(app, 'uninstall.exe'))));
+if (windows) asUser(exe);
 else spawn('open', [app], { stdio: 'ignore' });
 await until('it runs', 30, running);
 await until('it downloaded the new version by itself', 60, () => downloaded);
