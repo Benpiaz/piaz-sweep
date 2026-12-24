@@ -14,7 +14,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
-- For that, the app now asks GitHub for the newest version when it starts and every six hours. It still sends
+- The macOS app is signed with a Developer ID and notarized by Apple, so it opens without a detour through System
+  Settings. If you had allowed Full Disk Access, macOS wants you to allow it once more; from then on it stays
+  allowed across updates.
+- To look for updates, the app now asks GitHub for the newest version when it starts and every six hours. It still sends
   nothing about you or your files.
 
 ## [1.0.2] - 2026-12-25

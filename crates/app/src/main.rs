@@ -51,7 +51,7 @@ struct Init {
     home: String,
     /// Not empty: measurement mode. The window scans this path and reports how fast it was.
     perf_root: String,
-    version: &'static str,
+    version: String,
     lang: &'static str,
     /// (code, name) of every language on offer.
     langs: Vec<(&'static str, &'static str)>,
@@ -136,7 +136,8 @@ fn summarize(sc: &scan::Scan, g: &guard::Guard) -> Summary {
 fn init(app: AppHandle, state: State<'_, AppState>, lang: String) -> Init {
     let lang = i18n::set_lang(&lang);
     Init {
-        version: env!("CARGO_PKG_VERSION"),
+        // The one the updater compares with.
+        version: app.package_info().version.to_string(),
         lang,
         langs: i18n::languages(),
         strings: i18n::strings(),

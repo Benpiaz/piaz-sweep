@@ -23,7 +23,7 @@ if (step === 'build') {
   const updater = { pubkey: readFileSync(key + '.pub', 'utf8').trim(), endpoints: [`${base}/latest.json`], dangerousInsecureTransportProtocol: true };
   const config = join(dir, 'old.json');
   writeFileSync(config, JSON.stringify({ version: '0.0.1', plugins: { updater } }));
-  tauri(['build', '--target', target, '--bundles', windows ? 'nsis' : 'app', '--config', config], { cwd: join(root, 'crates/app'), stdio: 'inherit' });
+  tauri(['build', '--target', target, '--bundles', windows ? 'nsis' : 'app', '--config', config, '--', '--locked'], { cwd: join(root, 'crates/app'), stdio: 'inherit' });
   // Moved away, so it can never end up among the files of the release.
   renameSync(join(root, 'target', target, 'release/bundle', windows ? 'nsis/Piaz Sweep_0.0.1_x64-setup.exe' : 'macos/Piaz Sweep.app'), old);
   process.exit();

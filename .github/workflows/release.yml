@@ -177,6 +177,7 @@ jobs:
               ditto -c -k "$dir/piaz-sweep" "$RUNNER_TEMP/cli.zip"
               notarize "$RUNNER_TEMP/cli.zip" # a bare program cannot carry Apple's answer: macOS asks online
               spctl --assess --type execute --verbose=4 "$app"
+              security delete-keychain "$RUNNER_TEMP/signing.keychain-db" # signed all there is to sign
             fi
             # What the app updates itself with.
             COPYFILE_DISABLE=1 tar czf "dist/PiazSweep-macos-${{ matrix.arch }}.app.tar.gz" -C "$dir/bundle/macos" "Piaz Sweep.app"

@@ -75,11 +75,12 @@ You tick, you confirm, and only then does anything get deleted.
 | **macOS 11+**, Apple Silicon | [**PiazSweep-macos-arm64.dmg**](https://github.com/Benpiaz/piaz-sweep/releases/latest/download/PiazSweep-macos-arm64.dmg) |
 | **macOS 11+**, Intel | [**PiazSweep-macos-x64.dmg**](https://github.com/Benpiaz/piaz-sweep/releases/latest/download/PiazSweep-macos-x64.dmg) |
 
-**First start.** The builds are not signed with a paid certificate yet, so your system asks once:
+**First start.**
 
-- **Windows**: click **More info → Run anyway**.
-- **macOS**: open the app once, then go to **System Settings → Privacy & Security** and click
-  **Open Anyway**. To let it see every folder, allow it under **Full Disk Access** in the same place.
+- **Windows**: the installer is not signed with a paid certificate yet, so Windows asks once. Click
+  **More info → Run anyway**.
+- **macOS**: the app is signed and notarized by Apple and opens like any other. To let it see every folder, allow
+  it in **System Settings → Privacy & Security → Full Disk Access**.
 
 Every file is built by [GitHub Actions](.github/workflows/release.yml) from the source you see here. You
 can check that yourself, with the [GitHub CLI](https://cli.github.com):
