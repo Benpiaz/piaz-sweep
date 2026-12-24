@@ -40,7 +40,9 @@ You tick, you confirm, and only then does anything get deleted.
 - **Numbers you can trust.** Sizes are space on disk, and what you get back by deleting that item. Hard
   links are counted once, and links are never followed.
 - **Recycle Bin first.** Move things to the Recycle Bin or Trash, or delete them permanently.
-- **Private.** No account, no tracking, no internet connections of its own.
+- **Private.** No account, no tracking. The only thing it uses the internet for is getting new versions from GitHub.
+- **Up to date by itself.** A new version is downloaded in the background, checked, and installed when you close
+  the app. You can turn that off in **Settings**.
 - English and Vietnamese, light and dark, keyboard shortcuts.
 
 <table>

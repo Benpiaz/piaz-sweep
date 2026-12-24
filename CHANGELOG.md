@@ -6,6 +6,17 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Piaz Sweep updates itself: it downloads a new version in the background, checks its signature and installs it
+  when you close the app, or at once with **Restart now**. **Settings** has a switch to turn that off and a button
+  to look right away. The portable version tells you when a new version is out.
+
+### Changed
+
+- For that, the app now asks GitHub for the newest version when it starts and every six hours. It still sends
+  nothing about you or your files.
+
 ## [1.0.2] - 2026-12-25
 
 ### Changed

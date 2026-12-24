@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: for script in ui/*.js tools/demo/*.js; do node --check "$script"; done
+      - run: for script in ui/*.js tools/demo/*.js tools/release/*.mjs; do node --check "$script"; done
       - run: node --test "ui-test/*.test.mjs"
       # Opens every screen in headless Chrome and fails on any script error.
       - run: node tools/demo/serve.mjs --shots

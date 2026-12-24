@@ -30,7 +30,8 @@ app mới xóa.
 - **Con số tin được.** Dung lượng là phần bạn lấy lại nếu xóa mục đó. Hardlink chỉ tính một lần, liên kết
   không bao giờ bị đi theo.
 - **Vào Thùng rác trước.** Chọn chuyển vào Thùng rác hoặc xóa vĩnh viễn.
-- **Riêng tư.** Không tài khoản, không theo dõi, app không tự kết nối internet.
+- **Riêng tư.** Không tài khoản, không theo dõi. App chỉ dùng internet để lấy phiên bản mới từ GitHub.
+- **Tự cập nhật.** Phiên bản mới được tải ngầm, kiểm tra chữ ký rồi cài khi bạn đóng app. Tắt được trong **Cài đặt**.
 
 <p align="center"><img src="docs/screenshots/map-vi-light.png" width="860" alt="Bản đồ dung lượng: ô càng to càng chiếm nhiều chỗ"></p>
 

@@ -1,6 +1,6 @@
 //! Windows: drives, administrator rights, Recycle Bin, Explorer.
 
-use super::Drive;
+use super::{Drive, Replace};
 use crate::ffi::*;
 use crate::i18n::{t, tf};
 use crate::tr;
@@ -117,6 +117,21 @@ pub fn open_url(url: &str) {
     unsafe { ShellExecuteW(null_mut(), verb.as_ptr(), target.as_ptr(), null(), null(), 1) };
 }
 
+/// How the copy of the app that runs from `exe` can be replaced. The installer leaves its uninstaller
+/// next to the app; a portable copy has none.
+pub fn replaceable(exe: &Path) -> Replace {
+    if exe.with_file_name("uninstall.exe").is_file() {
+        Replace::Quietly
+    } else {
+        Replace::No
+    }
+}
+
+/// Whether Windows is shutting down or the user is signing out.
+pub fn shutting_down() -> bool {
+    unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
+}
+
 /// (bytes, number of items) in the Recycle Bin of drive `root`.
 pub fn recycle_info(root: &str) -> (u64, u64) {
     let w = wide(root);
@@ -190,4 +205,19 @@ pub fn trash(path: &str, owner: isize) -> Result<(), String> {
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_an_installed_copy_can_be_replaced() {
+        let dir = std::env::temp_dir().join(format!("piaz-sweep-copy-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(replaceable(&dir.join("app.exe")), Replace::No);
+        std::fs::write(dir.join("uninstall.exe"), "").unwrap();
+        assert_eq!(replaceable(&dir.join("app.exe")), Replace::Quietly);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

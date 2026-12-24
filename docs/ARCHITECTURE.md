@@ -86,6 +86,20 @@ Plain JavaScript without a framework or build step.
   language that engine and window share.
 - On Windows, WebView2 is asked to release memory after 20 seconds in the background.
 
+## Updates
+
+`crates/app/src/update.rs`, on top of Tauri's updater. The window asks for a look when it starts and every six
+hours. `latest.json` on the newest release names the version, the file for each system and its signature.
+
+- The download stays in memory until its signature is checked against the key in `tauri.conf.json`. The signature
+  covers the version number, so an old file cannot be offered as a new version.
+- It is put in place when the app closes, or at once through **Restart now**. On Windows the installer runs
+  without a window; on macOS the bundle is swapped in one step.
+- It waits while a scan or a deletion runs, while another window of the app is open (each holds a shared lock on
+  `open.lock`), and while Windows shuts down.
+- A portable copy, one that runs from its disk image, and one that runs as administrator only say that a new
+  version is out.
+
 ## Checking it
 
 - `cargo test --workspace` runs unit tests, and the self-test on a small tree it creates: totals, hard links,
@@ -94,4 +108,6 @@ Plain JavaScript without a framework or build step.
 - `PIAZ_SWEEP_PERF=result.json PIAZ_SWEEP_PERF_ROOT=/ piaz-sweep-app` opens the real window, scans, scrolls,
   switches tabs and languages, writes the timings to the file and quits. Every release has to pass this on
   Windows and macOS before it is published. `PIAZ_SWEEP_PERF_HOLD=1` keeps the window open.
+- `tools/release/try-update.mjs` installs an older version, lets it update itself to the files about to be
+  published and checks the result. Every release has to pass this too.
 - `PIAZ_SWEEP_THREADS=8` sets the number of scanning threads.
