@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Piaz Sweep</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fa0ff"/>
+      <stop offset="0.55" stop-color="#1470f0"/>
+      <stop offset="1" stop-color="#0a3fb8"/>
+    </linearGradient>
+    <!-- The sweep: opaque greys in a mask, so neighbouring arcs leave no seam. -->
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024" fill="none" stroke-width="112">
+      <path d="M692.0 297.5A280 280 0 0 1 725.4 330.8" stroke="#010101"/>
+      <path d="M713.6 317.6A280 280 0 0 1 743.3 354.2" stroke="#020202"/>
+      <path d="M732.9 339.9A280 280 0 0 1 758.6 379.5" stroke="#040404"/>
+      <path d="M749.8 364.1A280 280 0 0 1 771.2 406.2" stroke="#060606"/>
+      <path d="M764.0 390.0A280 280 0 0 1 780.9 434.0" stroke="#090909"/>
+      <path d="M775.5 417.2A280 280 0 0 1 787.6 462.8" stroke="#0b0b0b"/>
+      <path d="M784.0 445.4A280 280 0 0 1 791.3 492.1" stroke="#0e0e0e"/>
+      <path d="M789.5 474.4A280 280 0 0 1 791.8 521.6" stroke="#111111"/>
+      <path d="M791.9 503.9A280 280 0 0 1 789.3 551.0" stroke="#151515"/>
+      <path d="M791.2 533.4A280 280 0 0 1 783.6 579.9" stroke="#181818"/>
+      <path d="M787.4 562.6A280 280 0 0 1 775.0 608.1" stroke="#1c1c1c"/>
+      <path d="M780.5 591.3A280 280 0 0 1 763.4 635.3" stroke="#202020"/>
+      <path d="M770.7 619.2A280 280 0 0 1 749.0 661.1" stroke="#242424"/>
+      <path d="M758.0 645.8A280 280 0 0 1 732.0 685.2" stroke="#282828"/>
+      <path d="M742.5 670.9A280 280 0 0 1 712.6 707.4" stroke="#2d2d2d"/>
+      <path d="M724.5 694.3A280 280 0 0 1 690.9 727.4" stroke="#313131"/>
+      <path d="M704.1 715.7A280 280 0 0 1 667.2 745.0" stroke="#363636"/>
+      <path d="M681.6 734.8A280 280 0 0 1 641.8 760.1" stroke="#3b3b3b"/>
+      <path d="M657.3 751.4A280 280 0 0 1 615.0 772.4" stroke="#404040"/>
+      <path d="M631.3 765.3A280 280 0 0 1 587.0 781.8" stroke="#454545"/>
+      <path d="M603.9 776.5A280 280 0 0 1 558.2 788.2" stroke="#4a4a4a"/>
+      <path d="M575.6 784.7A280 280 0 0 1 528.9 791.5" stroke="#4f4f4f"/>
+      <path d="M546.5 789.9A280 280 0 0 1 499.4 791.7" stroke="#555555"/>
+      <path d="M517.1 792.0A280 280 0 0 1 470.0 788.8" stroke="#5a5a5a"/>
+      <path d="M487.6 790.9A280 280 0 0 1 441.1 782.9" stroke="#606060"/>
+      <path d="M458.4 786.8A280 280 0 0 1 413.0 773.9" stroke="#666666"/>
+      <path d="M429.7 779.6A280 280 0 0 1 386.0 762.0" stroke="#6c6c6c"/>
+      <path d="M402.0 769.5A280 280 0 0 1 360.4 747.4" stroke="#727272"/>
+      <path d="M375.5 756.5A280 280 0 0 1 336.4 730.1" stroke="#787878"/>
+      <path d="M350.6 740.8A280 280 0 0 1 314.4 710.4" stroke="#7e7e7e"/>
+      <path d="M327.4 722.5A280 280 0 0 1 294.7 688.5" stroke="#848484"/>
+      <path d="M306.3 701.9A280 280 0 0 1 277.3 664.7" stroke="#8b8b8b"/>
+      <path d="M287.4 679.2A280 280 0 0 1 262.5 639.1" stroke="#919191"/>
+      <path d="M271.1 654.6A280 280 0 0 1 250.5 612.2" stroke="#989898"/>
+      <path d="M257.4 628.5A280 280 0 0 1 241.4 584.1" stroke="#9f9f9f"/>
+      <path d="M246.5 601.0A280 280 0 0 1 235.4 555.2" stroke="#a6a6a6"/>
+      <path d="M238.6 572.6A280 280 0 0 1 232.3 525.8" stroke="#adadad"/>
+      <path d="M233.8 543.5A280 280 0 0 1 232.4 496.3" stroke="#b4b4b4"/>
+      <path d="M232.0 514.0A280 280 0 0 1 235.6 467.0" stroke="#bbbbbb"/>
+      <path d="M233.3 484.6A280 280 0 0 1 241.9 438.2" stroke="#c2c2c2"/>
+      <path d="M237.8 455.4A280 280 0 0 1 251.2 410.1" stroke="#c9c9c9"/>
+      <path d="M245.3 426.8A280 280 0 0 1 263.4 383.3" stroke="#d1d1d1"/>
+      <path d="M255.7 399.2A280 280 0 0 1 278.3 357.8" stroke="#d8d8d8"/>
+      <path d="M269.0 372.9A280 280 0 0 1 295.8 334.1" stroke="#e0e0e0"/>
+      <path d="M285.0 348.1A280 280 0 0 1 315.7 312.3" stroke="#e7e7e7"/>
+      <path d="M303.5 325.1A280 280 0 0 1 337.9 292.7" stroke="#efefef"/>
+      <path d="M324.3 304.2A280 280 0 0 1 361.9 275.6" stroke="#f7f7f7"/>
+      <path d="M347.3 285.6A280 280 0 0 1 372.0 269.5" stroke="#ffffff"/>
+      <circle cx="372.0" cy="269.5" r="56" fill="#fff"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#g)"/>
+  <circle cx="512" cy="512" r="280" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="112"/>
+  <rect width="1024" height="1024" fill="#fff" mask="url(#m)"/>
+  <circle cx="512" cy="512" r="78" fill="#fff"/>
+</svg>

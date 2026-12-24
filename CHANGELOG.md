@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-24
+
+First public release.
+
+### Added
+
+- **Suggestions**: temporary files, app and developer caches, build folders, `node_modules`, Python
+  environments, downloaded AI models, old installers and device backups, grouped and marked by risk.
+- **Space map**: the whole drive as nested boxes, coloured by folder or by age, usable with mouse or keyboard.
+- **Unused**, **All folders**, **Largest files** and **Apps** views.
+- Delete to the Recycle Bin or Trash, or permanently, after a confirmation that lists every item.
+- Protection rules that lock system folders, drive roots, the main folders of your home directory and
+  credentials, checked again by the engine right before deleting.
+- English and Vietnamese interface, light and dark appearance.
+- `piaz-sweep` command line: `scan`, `drives` and `selftest`, with JSON output. It never deletes.
+- Windows installer and portable zip, macOS disk images for Apple Silicon and Intel, all with build
+  attestations.
+
+[Unreleased]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Benpiaz/piaz-sweep/releases/tag/v1.0.0

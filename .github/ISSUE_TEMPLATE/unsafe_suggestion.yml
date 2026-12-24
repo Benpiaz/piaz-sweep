@@ -1,0 +1,40 @@
+name: Unsafe suggestion
+description: Piaz Sweep offered to delete something it should not, or did not lock something important
+labels: [safety]
+body:
+  - type: input
+    id: path
+    attributes:
+      label: Which path?
+      description: Replace your user name with something else.
+      placeholder: 'C:\Users\me\AppData\Local\SomeApp\cache'
+    validations:
+      required: true
+  - type: dropdown
+    id: shown
+    attributes:
+      label: How was it shown?
+      options: [Safe, Think first, Not locked although it should be]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would be lost, or what broke?
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: ["Windows 11", "Windows 10", "macOS (Apple Silicon)", "macOS (Intel)", "Linux (command line)"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Piaz Sweep version
+      description: Shown in Settings, or by `piaz-sweep --version`.
+      placeholder: "1.0.0"
+    validations:
+      required: true

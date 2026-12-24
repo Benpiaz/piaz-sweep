@@ -1,0 +1,19 @@
+[package]
+name = "piaz-sweep-core"
+description = "Scanning, analysis, protection rules and deletion for Piaz Sweep"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+rayon = "1"
+
+[target.'cfg(not(windows))'.dependencies]
+libc = "0.2"
+trash = "5"

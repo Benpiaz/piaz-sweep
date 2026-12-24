@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting, in English or Vietnamese. **Screenshots and paths can show private folder names: cover them first.**
+        Security problems: please use [a private advisory](https://github.com/Benpiaz/piaz-sweep/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Scan drive C:
+        2. Open the space map
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: ["Windows 11", "Windows 10", "macOS (Apple Silicon)", "macOS (Intel)", "Linux (command line)"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Piaz Sweep version
+      description: Shown in Settings, or by `piaz-sweep --version`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else

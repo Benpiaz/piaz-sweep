@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piaz Sweep</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="early.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path style="fill:var(--folder);stroke:none" d="M2.5 7.2A2.7 2.7 0 0 1 5.2 4.5h3.5c.7 0 1.4.3 1.9.8l1 1h7.2a2.7 2.7 0 0 1 2.7 2.7v8.3a2.7 2.7 0 0 1-2.7 2.7H5.2a2.7 2.7 0 0 1-2.7-2.7z"/><path style="fill:var(--folder-hi);stroke:none" d="M2.5 10.2c0-.9.7-1.6 1.6-1.6h15.8c.9 0 1.6.7 1.6 1.6v7.1A2.7 2.7 0 0 1 18.8 20H5.2a2.7 2.7 0 0 1-2.7-2.7z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3.5H8A2.5 2.5 0 0 0 5.5 6v12A2.5 2.5 0 0 0 8 20.5h8a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M13.5 3.5v3A2 2 0 0 0 15.5 8.5h3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 5.5h5v5"/><path d="M18.5 5.5 11 13"/><path d="M18.5 14v3.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H10"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.5l1.8 4.9 4.9 1.8-4.9 1.8L11 16.9l-1.8-4.9-4.9-1.8 4.9-1.8z"/><path d="M18.5 15v4M16.5 17h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M5.5 4.5v13h4.5M5.5 10.5H10"/><rect x="12" y="7.5" width="7.5" height="6" rx="1.8"/><rect x="12" y="15.5" width="7.5" height="5" rx="1.8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M13.5 3.5H8A2.5 2.5 0 0 0 5.5 6v12A2.5 2.5 0 0 0 8 20.5h8a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M13.5 3.5v3A2 2 0 0 0 15.5 8.5h3M9 13h6M9 16.5h4"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="4" width="6.8" height="6.8" rx="2"/><rect x="13.2" y="4" width="6.8" height="6.8" rx="2"/><rect x="4" y="13.2" width="6.8" height="6.8" rx="2"/><rect x="13.2" y="13.2" width="6.8" height="6.8" rx="2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l.9 11.2a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.500 7M9.500 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.500 2.800v5.400c0 4.600-3.200 7.400-7.500 8.800-4.300-1.400-7.500-4.200-7.500-8.800V6.300z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.500 11.500a7.500 7.500 0 1 0-2.200 5.300"/><path d="M19.500 5v6.500H13"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.500 20.500 19h-17z"/><path d="M12 10.500v4M12 17v.3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12.5 4.5v15M12.5 12h8M3.5 14.5h9M16.5 12v7.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7.5h8M16.5 7.5H20M4 16.5h3.5M12 16.5h8"/><circle cx="14.250" cy="7.5" r="2.250"/><circle cx="9.750" cy="16.5" r="2.250"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.500 12.500 4.500 4.500 8.500-10"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><path d="M5 5.500h14a1.500 1.500 0 0 1 1.500 1.300l1 7.700v2.500a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 17v-2.500l1-7.700A1.500 1.500 0 0 1 5 5.500z"/><path d="M2.500 14.500h19M17.500 17h.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M3 7.500A2.500 2.500 0 0 1 5.500 5h3.200c.6 0 1.200.3 1.700.7l1.100 1.100h7A2.500 2.500 0 0 1 21 9.300V17a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17z"/><path d="M12 10.500v5M9.500 13h5"/></symbol>
+</svg>
+
+<div id="app">
+  <aside id="side">
+    <div class="side-top" data-tauri-drag-region>
+      <div class="lights">
+        <button class="tl tl-close" data-win="close" data-t-label="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3.600 3.600l4.800 4.800M8.400 3.600l-4.800 4.800"/></svg></button>
+        <button class="tl tl-min" data-win="min" data-t-label="Minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2.800 6h6.400"/></svg></button>
+        <button class="tl tl-zoom" data-win="zoom" data-t-label="Zoom" aria-label="Zoom"><svg viewBox="0 0 12 12"><path class="solid" d="M3.300 3.300h3.700L3.300 7zM8.700 8.700H5l3.700-3.700z"/></svg></button>
+      </div>
+    </div>
+    <nav class="side-scroll">
+      <div class="side-h" data-t="Drives">Drives</div>
+      <div id="drive-list"></div>
+      <button class="srow" id="row-custom"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg><span class="sr-t" data-t="Other folder…">Other folder…</span></button>
+      <div id="views" hidden>
+        <div class="side-h" data-t="Clean up">Clean up</div>
+        <div id="tabs"></div>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div id="bin" class="foot-card" hidden></div>
+      <div id="scaninfo" class="foot-note" hidden></div>
+      <button class="srow" id="btn-settings"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gear"/></svg><span class="sr-t" data-t="Settings">Settings</span></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="bar" data-tauri-drag-region>
+      <div class="bar-title"><h1 id="bar-t">Piaz Sweep</h1><span id="bar-s"></span></div>
+      <div class="bar-actions">
+        <button id="btn-rescan" class="tb" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-refresh"/></svg><span data-t="Scan again">Scan again</span></button>
+        <button id="btn-admin" class="tb" hidden data-t-title="Restart as administrator to read system folders and clear their temporary files"><svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span data-t="Run as administrator">Run as administrator</span></button>
+        <span id="admin-on" class="chip ok" hidden><svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg><span data-t="Administrator">Administrator</span></span>
+      </div>
+    </header>
+
+    <section id="home" class="screen on">
+      <div class="home">
+        <img class="home-icon" src="icon.svg" alt="">
+        <h2 data-t="Which drive is full?">Which drive is full?</h2>
+        <p data-t="Scan a whole drive in seconds, see what takes the space, tick what you no longer need. Nothing is deleted before you confirm.">Scan a whole drive in seconds, see what takes the space, tick what you no longer need. Nothing is deleted before you confirm.</p>
+        <div id="drives" class="tiles"></div>
+        <form id="custom" class="pathbox">
+          <input id="custom-path" spellcheck="false" autocomplete="off" data-t-label="Folder path" aria-label="Folder path">
+          <button class="btn" data-t="Scan folder">Scan folder</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="scanning" class="screen">
+      <div class="scan">
+        <div class="ring" id="sc-ring">
+          <svg viewBox="0 0 132 132"><circle class="ring-track" cx="66" cy="66" r="58"/><circle class="ring-fill" id="sc-arc" cx="66" cy="66" r="58"/></svg>
+          <div class="ring-num"><b id="sc-pct">0</b><span>%</span></div>
+        </div>
+        <h2><span data-t="Scanning">Scanning</span> <span id="sc-root"></span></h2>
+        <div class="stats">
+          <div><b id="sc-files">0</b><span data-t="files">files</span></div>
+          <div><b id="sc-dirs">0</b><span data-t="folders">folders</span></div>
+          <div><b id="sc-bytes">0 GB</b><span data-t="counted">counted</span></div>
+          <div><b id="sc-time"></b><span data-t="time">time</span></div>
+        </div>
+        <div id="sc-cur" class="cur"></div>
+        <button id="sc-cancel" class="btn" data-t="Cancel">Cancel</button>
+      </div>
+    </section>
+
+    <section id="result" class="screen">
+      <div id="list">
+        <div id="head"></div>
+        <div id="cols"><span></span><span data-t="Name">Name</span><span data-t="Last change">Last change</span><span class="r" data-t="Files">Files</span><span class="r" data-t="Size">Size</span><span></span></div>
+        <div id="spacer"><div id="rows"></div></div>
+        <div id="empty" hidden></div>
+      </div>
+      <div id="map" hidden>
+        <div class="map-top">
+          <nav id="crumbs" data-t-label="Folder on show" aria-label="Folder on show"></nav>
+          <div id="map-legend"></div>
+          <div class="seg" id="map-by"><button data-by="folder" data-t="By folder">By folder</button><button data-by="age" data-t="By age">By age</button></div>
+        </div>
+        <div class="map-box"><canvas id="map-canvas" role="img" data-t-label="Space map. The tab “All folders” shows the same data as a list." aria-label="Space map"></canvas></div>
+        <div id="map-info" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div id="basket" aria-live="polite">
+      <div class="b-info"><span class="b-dot"></span><b id="b-count"></b><span class="b-sep">·</span><b id="b-size"></b><span id="b-warn"></span></div>
+      <button id="b-clear" class="btn quiet" data-t="Clear">Clear</button>
+      <button id="b-go" class="btn danger"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg><span data-t="Delete…">Delete…</span></button>
+    </div>
+  </main>
+</div>
+
+<div id="modal"><div id="modal-box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script src="treemap.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
