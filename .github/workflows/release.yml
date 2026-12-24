@@ -11,6 +11,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # An exact version, because it handles the signing keys.
+  TAURI_CLI: "@tauri-apps/cli@2.13.1"
 
 jobs:
   build:
@@ -47,37 +49,70 @@ jobs:
             exit 1
           fi
 
-      # With all six secrets the Mac app is signed with a Developer ID and notarized. Without them it
-      # keeps the ad hoc signature from tauri.conf.json.
+      # Until "Mac signing" no secret is in reach: these two steps run code from every library.
+      - name: Build an older copy, to update later
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: node tools/release/try-update.mjs build ${{ matrix.target }}
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release --locked -p piaz-sweep-cli --target ${{ matrix.target }}
+          cd crates/app
+          npx --yes "$TAURI_CLI" build --target ${{ matrix.target }} --no-bundle -- --locked
+
+      # Signs with the Developer ID and lets Apple notarize. macOS ties Full Disk Access to that identity:
+      # without it, users would have to allow it again after every update, so a release needs all six
+      # secrets. A trial run without them keeps the ad hoc signature from tauri.conf.json.
       - name: Mac signing
         if: runner.os == 'macOS'
         shell: bash
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
         run: |
-          names=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_TEAM_ID APPLE_ID APPLE_PASSWORD)
-          for name in "${names[@]}"; do
+          set -euo pipefail
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD IDENTITY APPLE_TEAM_ID APPLE_ID APPLE_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::notice::$name is not set: the app gets an ad hoc signature and is not notarized."
+              if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+                echo "::error::$name is not set, see Releasing in CONTRIBUTING.md"
+                exit 1
+              fi
+              echo "::warning::$name is not set: the app gets an ad hoc signature and is not notarized."
               exit 0
             fi
           done
-          for name in "${names[@]}"; do
-            { echo "$name<<__END__"; echo "${!name}"; echo "__END__"; } >> "$GITHUB_ENV"
-          done
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          base64 --decode <<<"$APPLE_CERTIFICATE" > "$RUNNER_TEMP/signing.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          if ! security find-identity -v -p codesigning "$keychain" | grep -qF "\"$IDENTITY\""; then
+            echo "::error::APPLE_SIGNING_IDENTITY is not the name of the certificate."
+            exit 1
+          fi
+          echo "APPLE_SIGNING_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
 
-      - name: Build
+      # Tauri signs and notarizes the app itself when it finds these.
+      - name: Bundle
         shell: bash
+        env:
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
         run: |
-          cargo build --release --locked -p piaz-sweep-cli --target ${{ matrix.target }}
+          [[ -n "${APPLE_SIGNING_IDENTITY:-}" ]] || unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
           cd crates/app
-          npx --yes @tauri-apps/cli@^2 build --target ${{ matrix.target }} \
-            --bundles ${{ runner.os == 'Windows' && 'nsis' || 'app,dmg' }} -- --locked
+          npx --yes "$TAURI_CLI" bundle --target ${{ matrix.target }} \
+            --bundles ${{ runner.os == 'Windows' && 'nsis' || 'app,dmg' }}
 
       - name: Check the engine that ships
         if: matrix.target != 'x86_64-apple-darwin'
@@ -102,10 +137,26 @@ jobs:
 
       - name: Package
         shell: bash
+        env:
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
         run: |
           set -euo pipefail
           dir="target/${{ matrix.target }}/release"
           mkdir dist
+          # Sends a file to Apple and waits for the answer.
+          notarize() {
+            local result id
+            result=$(xcrun notarytool submit "$1" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" \
+              --team-id "$APPLE_TEAM_ID" --wait --timeout 30m --output-format json) || true
+            echo "$result"
+            [[ "$(jq -r '.status // empty' <<<"$result" || true)" != Accepted ]] || return 0
+            id=$(jq -r '.id // empty' <<<"$result" || true)
+            [[ -z "$id" ]] || xcrun notarytool log "$id" --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" || true
+            echo "::error::Apple did not accept $1."
+            exit 1
+          }
           if [[ "$RUNNER_OS" == Windows ]]; then
             cp "$dir"/bundle/nsis/*-setup.exe dist/PiazSweep-windows-x64-setup.exe
             name=PiazSweep-windows-x64-portable
@@ -114,8 +165,22 @@ jobs:
             cp "$dir/piaz-sweep.exe" README.md LICENSE THIRD_PARTY_NOTICES.md "$name/"
             7z a "dist/$name.zip" "$name" > /dev/null
           else
-            codesign --verify --deep --strict --verbose=2 "$dir/bundle/macos/Piaz Sweep.app"
-            cp "$dir"/bundle/dmg/*.dmg "dist/PiazSweep-macos-${{ matrix.arch }}.dmg"
+            app="$dir/bundle/macos/Piaz Sweep.app"
+            dmg="dist/PiazSweep-macos-${{ matrix.arch }}.dmg"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            cp "$dir"/bundle/dmg/*.dmg "$dmg"
+            if [[ -n "${APPLE_SIGNING_IDENTITY:-}" ]]; then
+              xcrun stapler validate "$app"
+              notarize "$dmg"
+              xcrun stapler staple "$dmg"
+              codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$dir/piaz-sweep"
+              ditto -c -k "$dir/piaz-sweep" "$RUNNER_TEMP/cli.zip"
+              notarize "$RUNNER_TEMP/cli.zip" # a bare program cannot carry Apple's answer: macOS asks online
+              spctl --assess --type execute --verbose=4 "$app"
+              security delete-keychain "$RUNNER_TEMP/signing.keychain-db" # signed all there is to sign
+            fi
+            # What the app updates itself with.
+            COPYFILE_DISABLE=1 tar czf "dist/PiazSweep-macos-${{ matrix.arch }}.app.tar.gz" -C "$dir/bundle/macos" "Piaz Sweep.app"
             name="piaz-sweep-cli-macos-${{ matrix.arch }}"
             mkdir "$name"
             cp "$dir/piaz-sweep" README.md LICENSE THIRD_PARTY_NOTICES.md "$name/"
@@ -134,6 +199,12 @@ jobs:
           codesign --verify --deep --strict "$mnt/Piaz Sweep.app"
           ls -l "$mnt/Piaz Sweep.app/Contents/Resources/"{LICENSE,THIRD_PARTY_NOTICES.md}
           hdiutil detach -force "$mnt" || true # sometimes still busy; the machine is thrown away anyway
+
+      # An installed older copy has to find these files, take them and still work afterwards.
+      - name: Update an older copy to the files that ship
+        if: matrix.target != 'x86_64-apple-darwin'
+        timeout-minutes: 15
+        run: node tools/release/try-update.mjs update ${{ matrix.target }} dist
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: github.ref_type == 'tag'
@@ -160,6 +231,12 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
+      # The only step that sees the key every installed copy trusts.
+      - name: Sign the updates
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node tools/release/latest-json.mjs dist "${GITHUB_REF_NAME#v}"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -183,6 +260,8 @@ jobs:
           | macOS 11+, Apple Silicon | `PiazSweep-macos-arm64.dmg` |
           | macOS 11+, Intel | `PiazSweep-macos-x64.dmg` |
 
-          [First start](https://github.com/Benpiaz/piaz-sweep#download) explains what Windows and macOS ask the first time. Checksums are in `SHA256SUMS.txt`.
+          An installed Piaz Sweep 1.1.0 or later gets this version by itself. [First start](https://github.com/Benpiaz/piaz-sweep#download) explains what Windows and macOS ask the first time. Checksums are in `SHA256SUMS.txt`; `latest.json` and the `.app.tar.gz` files are what the app updates itself with.
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Piaz Sweep $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          # The app only ever sees the latest release, and a pre-release is never that.
+          [[ "$GITHUB_REF_NAME" == *-* ]] && kind=--prerelease || kind=--latest
+          gh release create "$GITHUB_REF_NAME" dist/* "$kind" --title "Piaz Sweep $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

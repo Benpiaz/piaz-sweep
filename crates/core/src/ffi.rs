@@ -40,6 +40,8 @@ pub const FOF_ALLOWUNDO: u16 = 0x0040;
 pub const FOF_NOERRORUI: u16 = 0x0400;
 pub const FOF_WANTNUKEWARNING: u16 = 0x4000;
 
+pub const SM_SHUTTINGDOWN: i32 = 0x2000;
+
 pub const SHERB_QUIET: u32 = 0x1 | 0x2 | 0x4;
 
 /// One directory entry, as returned by `GetFileInformationByHandleEx`.
@@ -192,6 +194,11 @@ extern "system" {
         dir: *const u16,
         show: i32,
     ) -> isize;
+}
+
+#[link(name = "user32")]
+extern "system" {
+    pub fn GetSystemMetrics(index: i32) -> i32;
 }
 
 #[link(name = "ole32")]

@@ -506,8 +506,8 @@ body.inactive .lights:not(:hover) .tl { background: var(--label4); box-shadow: n
 #btn-settings .ic { color: var(--label2); }
 #btn-settings.dim { opacity: 0.4; }
 .set { margin: 14px 0 8px; border-radius: var(--r-lg); background: var(--card); }
-.set label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px 9px 14px; font-weight: 500; }
-.set label + label::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--sep); }
+.set > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px 9px 14px; font-weight: 500; }
+.set > * + *::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--sep); }
 
 /* ------------------------------------------------------------------ selection bar */
 #basket {

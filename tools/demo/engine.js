@@ -58,7 +58,7 @@
   const commands = {
     init: async ({ lang }) => {
       strings = lang === 'en' ? {} : await (await fetch(`/locales/${lang}.json`)).json();
-      return { drives: [{ root: 'C:\\', name: 'C:', label: 'System', fs: 'NTFS', total, free: total - root.size }, { root: 'D:\\', name: 'D:', label: 'Data', fs: 'NTFS', total: 1863 * GB, free: 1204 * GB }], admin: false, can_elevate: true, os: 'windows', sep: '\\', home: 'C:\\Users\\alex', perf_root: '', version: param.get('version') || 'demo', lang, langs: [['en', 'English'], ['vi', 'Tiếng Việt']], strings: lang === 'en' ? null : strings };
+      return { drives: [{ root: 'C:\\', name: 'C:', label: 'System', fs: 'NTFS', total, free: total - root.size }, { root: 'D:\\', name: 'D:', label: 'Data', fs: 'NTFS', total: 1863 * GB, free: 1204 * GB }], admin: false, can_elevate: true, can_update: param.get('update') !== 'download', os: 'windows', sep: '\\', home: 'C:\\Users\\alex', perf_root: '', version: param.get('version') || 'demo', lang, langs: [['en', 'English'], ['vi', 'Tiếng Việt']], strings: lang === 'en' ? null : strings };
     },
     start_scan: async () => {
       const hold = param.get('screen') === 'scanning', steps = param.has('screen') && !hold ? 1 : 14;
@@ -114,6 +114,8 @@
       }
       emit('delete-done', { ok: items.map(i => i.path), failed: [], bytes, free_before: before, free_after: permanent ? total - root.size : before, permanent, cancelled: false });
     },
+    // ?update=close|restart|download offers a newer version in that way.
+    look_for_update: () => param.has('update') ? { version: '9.9.9', how: param.get('update') } : null,
     recycle: () => ({ bytes: 4.2 * GB, items: 37 }), empty_recycle: () => ({ bytes: 0, items: 0 }),
   };
   const emit = (name, payload) => listeners[name]?.({ payload });
@@ -123,7 +125,7 @@
     window: { getCurrentWindow: () => ({ close() {}, minimize() {}, toggleMaximize() {}, setTheme: async () => {} }) },
   };
 
-  // ?screen=home|scanning|suggest|map|stale|tree|big|apps|confirm|settings opens the page in that state.
+  // ?screen=home|scanning|suggest|map|stale|tree|big|apps|confirm|settings|look opens the page in that state.
   const screen = param.get('screen');
   if (param.get('lang')) localStorage.setItem('lang', param.get('lang'));
   const click = async sel => { document.querySelector(sel)?.click(); await new Promise(r => setTimeout(r, 120)); };
@@ -131,6 +133,7 @@
     await new Promise(r => setTimeout(r, 200));
     if (!screen || screen === 'home') return;
     if (screen === 'settings') return click('#btn-settings');
+    if (screen === 'look') { await click('#btn-settings'); return click('[data-x="look"]'); }
     await click('.tile');
     if (screen === 'scanning') return;
     await new Promise(r => setTimeout(r, 300));

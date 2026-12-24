@@ -1166,6 +1166,7 @@ function applyLanguage() {
   $('#btn-rescan').title = `${t('Scan again')} (${isMac() ? '⌘R' : 'Ctrl+R'})`;
   $('#custom-path').placeholder = t('Or paste the path of a folder, for example {example}', { example: isMac() ? '~/Downloads' : 'C:\\Users\\you\\Downloads' });
   renderDrives();
+  renderUpdate();
 }
 
 async function changeLanguage(lang) {
@@ -1180,6 +1181,95 @@ async function changeLanguage(lang) {
   }
   if (S.screen === 'home') showScreen('home');
   else if (S.screen === 'result') await openTab(S.tab, false);
+}
+
+// ---------------------------------------------------------------- updates
+const LOOK_EVERY = 6 * 3600e3;
+const autoUpdate = () => localStorage.getItem('autoUpdate') !== 'off';
+/** The newer version on offer, or null. `how`: 'close', 'restart' or 'download', see update.rs. */
+let update = null;
+
+/** Asks for a newer version. When this copy can install it, it is downloaded before this returns. */
+async function lookForUpdate() {
+  update = await invoke('look_for_update');
+  renderUpdate();
+}
+const updateText = version => update.how === 'download' ? t('Version {version} is out.', { version })
+  : update.how === 'close' && autoUpdate() ? t('Version {version} is ready. It installs itself when you close the app.', { version })
+  : t('Version {version} is ready to install.', { version });
+const updateAction = () => update.how === 'download' ? t('Download') : t('Restart now');
+
+function renderUpdate() {
+  const el = $('#update');
+  el.hidden = !update;
+  if (!update) return;
+  el.innerHTML = `${updateText(`<b>${esc(update.version)}</b>`)}<button class="btn" id="update-go">${updateAction()}</button>`;
+  $('#update-go').onclick = () => S.sum ? offerUpdate() : installUpdate(update);
+}
+
+async function installUpdate({ version, how }) {
+  if (how === 'download') return invoke('open_page', { page: 'releases' });
+  modal(`<h2>${t('Installing version {version}…', { version: esc(version) })}</h2>
+    <p>${t('Piaz Sweep closes and opens again by itself in a moment.')}</p>`, { narrow: true, closable: false });
+  try {
+    await invoke('install_update');
+  } catch (e) {
+    closeModal();
+    toast(e, true);
+  }
+}
+
+/** The button in Settings: always answers, also when there is nothing new. */
+async function lookNow() {
+  // Found anew each time: Settings is drawn again when the language changes, or may be closed by then.
+  const show = (text, disabled) => {
+    const b = $('#modal [data-x="look"]');
+    if (b) Object.assign(b, { textContent: text, disabled });
+    return b && modalOpen();
+  };
+  show(t('Looking…'), true);
+  try {
+    await lookForUpdate();
+  } catch (e) {
+    toast(e, true);
+    show(t('Look for a new version'), false);
+    return;
+  }
+  if (!update) show(t('You have the latest version'), true);
+  else if (show(t('Look for a new version'), false)) offerUpdate();
+}
+
+function offerUpdate() {
+  // This version, even if a look in the background finds another one while the dialog is open.
+  const offer = update, version = esc(offer.version);
+  modal(`<h2>${offer.how === 'download' ? t('Version {version} is out.', { version }) : t('Version {version} is ready to install.', { version })}</h2>
+    ${S.sum && offer.how !== 'download' ? `<p>${t('Your scan results are not kept when the app restarts.')}</p>` : ''}
+    <div class="mfoot"><button class="btn quiet" data-x="news">${t('What is new')}</button><span class="grow"></span><button class="btn" data-x="close">${t('Later')}</button><button class="btn primary" data-x="go">${updateAction()}</button></div>`,
+  { narrow: true, on: { go: () => installUpdate(offer), news: () => invoke('open_page', { page: 'releases' }) } });
+}
+
+function setAutoUpdate(on) {
+  localStorage.setItem('autoUpdate', on ? 'on' : 'off');
+  invoke('set_auto_update', { on });
+  renderUpdate();
+  if (on) lookQuietly();
+}
+/** In the background: no internet, or GitHub not answering, is nobody's concern. */
+const lookQuietly = () => { if (autoUpdate()) lookForUpdate().catch(() => {}); };
+
+function startUpdates() {
+  const before = localStorage.getItem('version'), now = S.init.version;
+  if (before && before !== now) toast(t('Piaz Sweep was updated to version {version}.', { version: now }));
+  localStorage.setItem('version', now);
+  invoke('set_auto_update', { on: autoUpdate() });
+  // Another window of the app shares the settings, but not what its engine was told.
+  addEventListener('storage', e => {
+    if (e.key !== 'autoUpdate') return;
+    invoke('set_auto_update', { on: autoUpdate() });
+    renderUpdate();
+  });
+  setTimeout(lookQuietly, 4000);
+  setInterval(lookQuietly, LOOK_EVERY);
 }
 
 /** `theme`: 'light', 'dark' or '' to follow the system. */
@@ -1197,14 +1287,21 @@ function openSettings() {
     <div class="set">
       <label><span>${t('Language')}</span><select id="set-lang">${langs}</select></label>
       <label><span>${t('Appearance')}</span><select id="set-theme">${themes}</select></label>
+      <label class="sw"><span>${S.init.can_update ? t('Update automatically') : t('Tell me about new versions')}</span><input type="checkbox" id="set-update" ${autoUpdate() ? 'checked' : ''}><i></i></label>
+      <div><span>${t('Version {version}', { version: esc(S.init.version) })}</span><button class="btn" data-x="look">${t('Look for a new version')}</button></div>
     </div>
-    <p>${t('Piaz Sweep {version} is free and open source. It makes no internet connections of its own: no account, no tracking.', { version: esc(S.init.version) })}</p>
-    <div class="mfoot"><button class="btn quiet" data-x="repo">GitHub</button><button class="btn quiet" data-x="releases">${t('Look for a new version')}</button><button class="btn quiet" data-x="issues">${t('Report a problem')}</button><span class="grow"></span><button class="btn primary" data-x="close">${t('Done')}</button></div>`,
+    <p>${t('Piaz Sweep is free and open source. No account, no tracking. It only uses the internet to get new versions from GitHub.')}</p>
+    <div class="mfoot"><button class="btn quiet" data-x="repo">GitHub</button><button class="btn quiet" data-x="issues">${t('Report a problem')}</button><span class="grow"></span><button class="btn primary" data-x="close">${t('Done')}</button></div>`,
   {
     narrow: true,
-    on: Object.fromEntries(['repo', 'releases', 'issues'].map(page => [page, () => invoke('open_page', { page })])),
+    on: {
+      repo: () => invoke('open_page', { page: 'repo' }),
+      issues: () => invoke('open_page', { page: 'issues' }),
+      look: lookNow,
+    },
   });
   $('#set-theme').onchange = e => applyTheme(e.target.value);
+  $('#set-update').onchange = e => setAutoUpdate(e.target.checked);
   $('#set-lang').onchange = async e => {
     await changeLanguage(e.target.value);
     openSettings();
@@ -1225,7 +1322,9 @@ $('#btn-settings').onclick = () => { if (S.screen !== 'scanning') openSettings()
   $('#btn-admin').hidden = S.init.admin || !S.init.can_elevate;
   $('#admin-on').hidden = !S.init.admin;
   showScreen('home');
+  // Measuring must not depend on the network, or on what has been released since.
   if (S.init.perf_root) startScan(S.init.perf_root);
+  else startUpdates();
 })();
 
 // ---------------------------------------------------------------- measurement mode

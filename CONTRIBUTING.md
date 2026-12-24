@@ -78,6 +78,11 @@ Set `version` in the root `Cargo.toml`, run `cargo check` so `Cargo.lock` follow
 built and publishes them with that section as notes. Running it by hand (**Actions → Release → Run
 workflow**) builds everything and publishes nothing.
 
-The macOS builds are signed ad hoc unless these repository secrets exist; with all six they are signed with a
-Developer ID and notarized by Apple: `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD`,
+The release is signed for the app's own updater with `TAURI_SIGNING_PRIVATE_KEY` and
+`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Installed copies only accept that key, so losing it means that nobody gets
+updates any more. In a fork, make your own with `cargo tauri signer generate` and put its public half and your
+address in `crates/app/tauri.conf.json`.
+
+For macOS a release also needs these six, to be signed with a Developer ID and notarized by Apple; a trial run
+without them is signed ad hoc: `APPLE_CERTIFICATE` (the `.p12`, base64), `APPLE_CERTIFICATE_PASSWORD`,
 `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password).

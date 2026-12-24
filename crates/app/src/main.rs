@@ -2,6 +2,8 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod update;
+
 use piaz_sweep_core::analyze::{Group, Row};
 use piaz_sweep_core::i18n::{self, t, tf};
 use piaz_sweep_core::map::Tile;
@@ -20,7 +22,16 @@ struct AppState {
     scan: RwLock<Option<scan::Scan>>,
     job: Mutex<Option<Arc<scan::Progress>>>,
     del: Mutex<Option<Arc<delete::DelCtl>>>,
+    /// How many times the Recycle Bin or Trash is being emptied right now.
+    emptying: AtomicU64,
     guard: guard::Guard,
+}
+
+impl AppState {
+    /// Whether something runs that must not be cut off.
+    fn busy(&self) -> bool {
+        self.job.lock().unwrap().is_some() || self.del.lock().unwrap().is_some() || self.emptying.load(Relaxed) > 0
+    }
 }
 
 const NO_SCAN: &str = tr!("Nothing has been scanned yet");
@@ -32,13 +43,15 @@ struct Init {
     admin: bool,
     /// Whether the app can reopen itself as administrator (Windows only).
     can_elevate: bool,
+    /// Whether this copy of the app can replace itself with a newer version.
+    can_update: bool,
     /// "windows" | "macos" | "linux"
     os: &'static str,
     sep: String,
     home: String,
     /// Not empty: measurement mode. The window scans this path and reports how fast it was.
     perf_root: String,
-    version: &'static str,
+    version: String,
     lang: &'static str,
     /// (code, name) of every language on offer.
     langs: Vec<(&'static str, &'static str)>,
@@ -120,16 +133,18 @@ fn summarize(sc: &scan::Scan, g: &guard::Guard) -> Summary {
 }
 
 #[tauri::command]
-fn init(state: State<'_, AppState>, lang: String) -> Init {
+fn init(app: AppHandle, state: State<'_, AppState>, lang: String) -> Init {
     let lang = i18n::set_lang(&lang);
     Init {
-        version: env!("CARGO_PKG_VERSION"),
+        // The one the updater compares with.
+        version: app.package_info().version.to_string(),
         lang,
         langs: i18n::languages(),
         strings: i18n::strings(),
         drives: os::drives(),
         admin: state.guard.admin,
         can_elevate: os::CAN_ELEVATE,
+        can_update: update::can_install(&app),
         os: std::env::consts::OS,
         sep: std::path::MAIN_SEPARATOR.to_string(),
         home: dirs_home(),
@@ -380,7 +395,9 @@ fn recycle(root: String) -> Bin {
 
 #[tauri::command(async)]
 fn empty_recycle(state: State<'_, AppState>, root: String) -> Bin {
+    state.emptying.fetch_add(1, Relaxed);
     os::empty_recycle(&root);
+    state.emptying.fetch_sub(1, Relaxed);
     if let Some(sc) = state.scan.write().unwrap().as_mut() {
         let bin = if cfg!(windows) { scan::join(&root, "$Recycle.Bin") } else { scan::join(&dirs_home(), ".Trash") };
         if let Some(i) = sc.find(&bin) {
@@ -428,6 +445,8 @@ fn open_page(page: String) {
 fn relaunch_admin(app: AppHandle) -> bool {
     let ok = os::relaunch_admin();
     if ok {
+        // The new window runs from the same files, so no update may replace them now.
+        update::set_auto_update(app.clone(), false);
         app.exit(0);
     }
     ok
@@ -504,12 +523,19 @@ fn main() {
         os::raise_privileges();
     }
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Updates::default())
         .manage(AppState {
             focus_gen: AtomicU64::new(0),
             scan: RwLock::new(None),
             job: Mutex::new(None),
             del: Mutex::new(None),
+            emptying: AtomicU64::new(0),
             guard: guard::Guard::new(admin),
+        })
+        .setup(|app| {
+            app.state::<update::Updates>().mark_open(&app.path().app_local_data_dir()?);
+            Ok(())
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Focused(focused) = event {
@@ -534,8 +560,16 @@ fn main() {
             reveal,
             open_page,
             relaunch_admin,
-            perf_report
+            perf_report,
+            update::set_auto_update,
+            update::look_for_update,
+            update::install_update
         ])
-        .run(tauri::generate_context!())
-        .expect("Piaz Sweep could not start");
+        .build(tauri::generate_context!())
+        .expect("Piaz Sweep could not start")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                update::on_exit(app);
+            }
+        });
 }

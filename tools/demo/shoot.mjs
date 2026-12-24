@@ -13,7 +13,7 @@ const BROWSERS = [
 ];
 const SHOTS = ['suggest', 'map', 'confirm'];
 // Opened too, so that a script error on any screen is noticed, but not saved.
-const VISITS = ['home', 'scanning', 'stale', 'tree', 'big', 'apps', 'settings', 'map&by=age'];
+const VISITS = ['home', 'scanning', 'stale', 'tree', 'big', 'apps', 'settings', 'look&update=close', 'look&update=download', 'map&by=age'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function shoot(base, root) {

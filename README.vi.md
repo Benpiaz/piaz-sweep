@@ -30,7 +30,8 @@ app mới xóa.
 - **Con số tin được.** Dung lượng là phần bạn lấy lại nếu xóa mục đó. Hardlink chỉ tính một lần, liên kết
   không bao giờ bị đi theo.
 - **Vào Thùng rác trước.** Chọn chuyển vào Thùng rác hoặc xóa vĩnh viễn.
-- **Riêng tư.** Không tài khoản, không theo dõi, app không tự kết nối internet.
+- **Riêng tư.** Không tài khoản, không theo dõi. App chỉ dùng internet để lấy phiên bản mới từ GitHub.
+- **Tự cập nhật.** Phiên bản mới được tải ngầm, kiểm tra chữ ký rồi cài khi bạn đóng app. Tắt được trong **Cài đặt**.
 
 <p align="center"><img src="docs/screenshots/map-vi-light.png" width="860" alt="Bản đồ dung lượng: ô càng to càng chiếm nhiều chỗ"></p>
 
@@ -45,11 +46,11 @@ app mới xóa.
 | **macOS 11+**, Apple Silicon | [**PiazSweep-macos-arm64.dmg**](https://github.com/Benpiaz/piaz-sweep/releases/latest/download/PiazSweep-macos-arm64.dmg) |
 | **macOS 11+**, Intel | [**PiazSweep-macos-x64.dmg**](https://github.com/Benpiaz/piaz-sweep/releases/latest/download/PiazSweep-macos-x64.dmg) |
 
-**Lần mở đầu tiên.** Bản cài chưa được ký bằng chứng chỉ trả phí, nên hệ điều hành sẽ hỏi một lần:
+**Lần mở đầu tiên.**
 
-- **Windows**: bấm **More info → Run anyway**.
-- **macOS**: mở app một lần, rồi vào **System Settings → Privacy & Security** bấm **Open Anyway**. Muốn app
-  thấy hết mọi thư mục thì cấp **Full Disk Access** cũng ở đó.
+- **Windows**: bộ cài chưa được ký bằng chứng chỉ trả phí nên Windows sẽ hỏi một lần. Bấm **More info → Run anyway**.
+- **macOS**: app đã được ký và được Apple xác nhận, mở như app bình thường. Muốn app thấy hết mọi thư mục thì cấp
+  quyền ở **System Settings → Privacy & Security → Full Disk Access**.
 
 App chọn tiếng Việt khi máy có tiếng Việt trong danh sách ngôn ngữ. Đổi bằng tay ở **Cài đặt**, góc dưới bên trái.
 

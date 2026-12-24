@@ -1,7 +1,7 @@
 //! macOS and Linux: drives, Trash, file manager. Uses the standard library, `libc` and the `trash`
 //! crate only, no private Apple API.
 
-use super::Drive;
+use super::{Drive, Replace};
 use crate::i18n::{t, tf};
 use crate::tr;
 use std::ffi::CString;
@@ -107,6 +107,36 @@ pub fn open_url(url: &str) {
     let _ = std::process::Command::new(tool).arg(url).spawn();
 }
 
+/// How the copy of the app that runs from `exe` can be replaced: macOS swaps the whole `.app` bundle.
+pub fn replaceable(exe: &Path) -> Replace {
+    let Some(bundle) = exe.ancestors().find(|d| d.extension().is_some_and(|e| e == "app")) else {
+        return Replace::No;
+    };
+    // An app that was never moved out of its download runs from a read-only copy in a hidden place.
+    if bundle.components().any(|c| c.as_os_str() == "AppTranslocation") {
+        return Replace::No;
+    }
+    if writable(bundle) && bundle.parent().is_some_and(writable) {
+        Replace::Quietly
+    } else if bundle.starts_with("/Volumes") {
+        Replace::No // still on its disk image
+    } else {
+        Replace::Asking
+    }
+}
+
+fn writable(path: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(c) = CString::new(path.as_os_str().as_bytes()) else { return false };
+    // SAFETY: `c` is a NUL-terminated string that outlives the call, which only reads it.
+    unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
+}
+
+/// Only Windows needs to know: swapping the bundle on macOS is one step that cannot be cut in half.
+pub fn shutting_down() -> bool {
+    false
+}
+
 /// Root of a volume: `/` or `/Volumes/<name>`.
 pub fn is_volume_root(path: &str) -> bool {
     path == "/" || path.strip_prefix("/Volumes/").is_some_and(|rest| !rest.is_empty() && !rest.contains('/'))
@@ -176,4 +206,31 @@ pub fn trash(path: &str, _owner: isize) -> Result<(), String> {
     #[cfg(not(target_os = "macos"))]
     let res = trash::delete(path);
     res.map_err(|e| tf(tr!("Could not move to the Trash: {error}"), &[("error", &e)]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn only_a_bundle_in_its_own_place_can_be_replaced() {
+        let dir = std::env::temp_dir().join(format!("piaz-sweep-copy-{}", std::process::id()));
+        let made = |at: &str| {
+            let bin = dir.join(at).join("Contents/MacOS");
+            std::fs::create_dir_all(&bin).unwrap();
+            replaceable(&bin.join("app"))
+        };
+        assert_eq!(made("bare"), Replace::No);
+        assert_eq!(made("A.app"), Replace::Quietly);
+        assert_eq!(made("AppTranslocation/X/d/A.app"), Replace::No);
+        assert_eq!(replaceable(Path::new("/Volumes/No such image/A.app/Contents/MacOS/app")), Replace::No);
+        // SAFETY: the call takes no arguments and never fails.
+        if unsafe { libc::geteuid() } != 0 {
+            std::fs::set_permissions(dir.join("A.app"), PermissionsExt::from_mode(0o555)).unwrap();
+            assert_eq!(replaceable(&dir.join("A.app/Contents/MacOS/app")), Replace::Asking);
+            std::fs::set_permissions(dir.join("A.app"), PermissionsExt::from_mode(0o755)).unwrap();
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

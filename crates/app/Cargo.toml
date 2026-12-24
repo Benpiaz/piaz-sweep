@@ -17,6 +17,8 @@ piaz-sweep-core = { path = "../core" }
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
+# With the system's own TLS, so no second one is compiled in.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
