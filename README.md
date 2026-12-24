@@ -10,7 +10,7 @@ A fast, open source disk cleaner for Windows and macOS.
 [![CI](https://github.com/Benpiaz/piaz-sweep/actions/workflows/ci.yml/badge.svg)](https://github.com/Benpiaz/piaz-sweep/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Benpiaz/piaz-sweep)](https://github.com/Benpiaz/piaz-sweep/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Benpiaz/piaz-sweep/total)](https://github.com/Benpiaz/piaz-sweep/releases)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Windows | macOS](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
 
 [**Download**](#download) · [Features](#features) · [Is it safe?](#is-it-safe) · [Speed](#speed) · [Command line](#command-line) · [Contributing](CONTRIBUTING.md) · [Tiếng Việt](README.vi.md)
@@ -162,5 +162,5 @@ Codex and Cursor accounts in one click.
 
 ## License
 
-[GPL-3.0-or-later](LICENSE). Use it, study it, change it, share it; versions you distribute stay open
-source too. Bundled font and libraries: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). Use it, change it, share it, build it into your own work; just keep the copyright and
+license text with it. Bundled font and libraries: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

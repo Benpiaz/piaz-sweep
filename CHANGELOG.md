@@ -6,6 +6,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-24
+
+### Changed
+
+- Piaz Sweep is now under the MIT License instead of GPL-3.0-or-later. The app itself is unchanged.
+
 ## [1.0.0] - 2026-12-24
 
 First public release.
@@ -24,5 +30,6 @@ First public release.
 - Windows installer and portable zip, macOS disk images for Apple Silicon and Intel, all with build
   attestations.
 
-[Unreleased]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Benpiaz/piaz-sweep/releases/tag/v1.0.0

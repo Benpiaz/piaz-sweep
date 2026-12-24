@@ -88,4 +88,4 @@ Báo lỗi, góp ý, dịch thuật và pull request đều được chào đón
 
 ## Giấy phép
 
-[GPL-3.0-or-later](LICENSE): dùng, đọc, sửa và chia sẻ thoải mái; bản bạn phát hành lại cũng phải mở mã nguồn.
+[MIT](LICENSE): dùng, sửa, chia sẻ, đưa vào sản phẩm của bạn đều được; chỉ cần kèm theo dòng bản quyền và nội dung giấy phép.

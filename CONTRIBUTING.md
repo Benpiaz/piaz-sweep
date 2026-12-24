@@ -4,7 +4,7 @@ Thanks for helping. Bug reports, ideas, translations and pull requests are welco
 Vietnamese. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 By contributing you agree that your contribution is licensed under the project's
-[GPL-3.0-or-later](LICENSE).
+[MIT License](LICENSE).
 
 ## Reporting a bug
 

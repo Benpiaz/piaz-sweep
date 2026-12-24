@@ -3,10 +3,10 @@ members = ["crates/core", "crates/cli", "crates/app"]
 resolver = "2"
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 rust-version = "1.88"
-license = "GPL-3.0-or-later"
+license = "MIT"
 repository = "https://github.com/Benpiaz/piaz-sweep"
 authors = ["Ben Piaz (https://github.com/Benpiaz)"]
 
