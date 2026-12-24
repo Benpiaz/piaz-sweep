@@ -84,6 +84,22 @@ jobs:
         shell: bash
         run: target/${{ matrix.target }}/release/piaz-sweep selftest "$RUNNER_TEMP"
 
+      # Opens the real window, scans, scrolls, visits every tab and language, then quits by itself.
+      - name: Start the app that ships
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        timeout-minutes: 5
+        env:
+          PIAZ_SWEEP_PERF: app-check.json
+          PIAZ_SWEEP_PERF_ROOT: ${{ github.workspace }}
+        run: |
+          dir="target/${{ matrix.target }}/release"
+          if [[ "$RUNNER_OS" == Windows ]]; then app="$dir/piaz-sweep-app.exe"
+          else app="$dir/bundle/macos/Piaz Sweep.app/Contents/MacOS/piaz-sweep-app"; fi
+          "$app"
+          cat app-check.json
+          jq -e '.error == null and .files > 100 and (.tabs | length) == 6 and (.langs | length) >= 2' app-check.json
+
       - name: Package
         shell: bash
         run: |

@@ -5,6 +5,9 @@ updates:
     schedule: { interval: monthly }
     groups:
       cargo: { patterns: ["*"] }
+    ignore:
+      # Has to be the version webview2-com uses, so it moves together with that.
+      - dependency-name: windows-core
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

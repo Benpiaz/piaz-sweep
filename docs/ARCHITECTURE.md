@@ -92,5 +92,6 @@ Plain JavaScript without a framework or build step.
   Unicode names, very long paths, protection, deletion behind links.
 - `piaz-sweep selftest` runs that same self-test on any computer.
 - `PIAZ_SWEEP_PERF=result.json PIAZ_SWEEP_PERF_ROOT=/ piaz-sweep-app` opens the real window, scans, scrolls,
-  switches tabs, writes the timings to the file and quits. `PIAZ_SWEEP_PERF_HOLD=1` keeps the window open.
+  switches tabs and languages, writes the timings to the file and quits. Every release has to pass this on
+  Windows and macOS before it is published. `PIAZ_SWEEP_PERF_HOLD=1` keeps the window open.
 - `PIAZ_SWEEP_THREADS=8` sets the number of scanning threads.

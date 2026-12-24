@@ -1271,6 +1271,16 @@ async function perfRun() {
       await nextFrame();
       rep.tabs[name] = +(performance.now() - t0).toFixed(1);
     }
+    // Every language loads and redraws; the user's own choice is put back.
+    const chosen = localStorage.getItem('lang'), using = S.init.lang;
+    rep.langs = [];
+    for (const [code] of S.init.langs) {
+      await changeLanguage(code);
+      rep.langs.push(`${code}: ${$('#bar-t').textContent}`);
+    }
+    await changeLanguage(using);
+    if (chosen) localStorage.setItem('lang', chosen);
+    else localStorage.removeItem('lang');
     rep.groups = V.suggest.nodes.map(n => [n.g.id, n.kids.length, Math.round(n.size / MB)]);
   } catch (e) {
     rep.error = String(e && e.stack || e);
