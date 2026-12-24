@@ -6,6 +6,13 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-25
+
+### Changed
+
+- The macOS disk image opens right away and the Windows installer has one page less: neither asks you to accept
+  the license any more. The license and the third-party notices are now installed with the app instead.
+
 ## [1.0.1] - 2026-12-24
 
 ### Changed
@@ -30,6 +37,7 @@ First public release.
 - Windows installer and portable zip, macOS disk images for Apple Silicon and Intel, all with build
   attestations.
 
-[Unreleased]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Benpiaz/piaz-sweep/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Benpiaz/piaz-sweep/releases/tag/v1.0.0

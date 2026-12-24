@@ -2127,7 +2127,7 @@ dependencies = [
 
 [[package]]
 name = "piaz-sweep-app"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "piaz-sweep-core",
  "serde",
@@ -2140,7 +2140,7 @@ dependencies = [
 
 [[package]]
 name = "piaz-sweep-cli"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "libc",
  "piaz-sweep-core",
@@ -2151,7 +2151,7 @@ dependencies = [
 
 [[package]]
 name = "piaz-sweep-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "libc",
  "rayon",
