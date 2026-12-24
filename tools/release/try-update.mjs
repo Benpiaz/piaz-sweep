@@ -44,13 +44,13 @@ mkdirSync(www);
 copyFileSync(join(dist, file), join(www, file));
 Object.assign(process.env, { TAURI_SIGNING_PRIVATE_KEY_PATH: key, TAURI_SIGNING_PRIVATE_KEY_PASSWORD: 'test' });
 writeManifest(www, version, base, readFileSync(key + '.pub', 'utf8').trim());
+const served = new Map(['latest.json', file].map(name => ['/' + name, readFileSync(join(www, name))]));
 let downloaded = false;
 const server = createServer((req, res) => {
-  const name = req.url.slice(1);
-  console.log('asked for ' + name);
-  if (name !== 'latest.json' && name !== file) return res.writeHead(404).end();
-  res.on('finish', () => { downloaded ||= name === file; });
-  res.end(readFileSync(join(www, name)));
+  console.log('asked for ' + req.url);
+  if (!served.has(req.url)) return res.writeHead(404).end();
+  res.on('finish', () => { downloaded ||= req.url === '/' + file; });
+  res.end(served.get(req.url));
 });
 await new Promise(r => server.listen(PORT, '127.0.0.1', r));
 
