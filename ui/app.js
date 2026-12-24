@@ -679,9 +679,9 @@ function drawMap(resize = false) {
   if (!root) return;
   const dpr = devicePixelRatio || 1;
   if (resize) {
-    const r = canvas.parentElement.getBoundingClientRect();
-    M.w = Math.floor(r.width);
-    M.h = Math.floor(r.height);
+    // Not getBoundingClientRect: it would include the scale of a screen that is still coming in.
+    M.w = canvas.parentElement.clientWidth;
+    M.h = canvas.parentElement.clientHeight;
     canvas.width = M.w * dpr;
     canvas.height = M.h * dpr;
     canvas.style.width = M.w + 'px';

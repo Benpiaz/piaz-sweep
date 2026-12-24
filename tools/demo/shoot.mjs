@@ -31,7 +31,7 @@ export async function shoot(base, root) {
     const jobs = SHOTS.flatMap(s => ['light', 'dark'].map(theme => ({ s, theme, lang: 'en', name: `${s}-${theme}` })));
     jobs.push({ s: 'suggest', theme: 'light', lang: 'vi', name: 'suggest-vi-light' }, { s: 'map', theme: 'light', lang: 'vi', name: 'map-vi-light' });
     for (const s of VISITS) jobs.push({ s, theme: 'dark', lang: 'vi' });
-    for (const j of jobs) {
+    const take = async j => {
       const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
       const ws = new WebSocket(tab.webSocketDebuggerUrl), waiting = new Map(), errors = [];
       await new Promise(r => { ws.onopen = r; });
@@ -39,7 +39,8 @@ export async function shoot(base, root) {
       const send = (method, params = {}) => new Promise(r => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
       ws.onmessage = e => {
         const m = JSON.parse(e.data);
-        if (m.id) waiting.get(m.id)(m.result);
+        const done = waiting.get(m.id);
+        if (typeof done === 'function') done(m.result);
         else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
       };
       await send('Runtime.enable');
@@ -48,6 +49,13 @@ export async function shoot(base, root) {
       await send('Page.navigate', { url: `${base}/frame?screen=${j.s}&theme=${j.theme}&lang=${j.lang}` });
       await sleep(j.name ? 2600 : 1600);
       if (j.name) {
+        // A page in the background draws no frames, so its fades never start. A first capture makes it draw;
+        // then jump to the end of every fade (endless spinners cannot be finished and stay as they are).
+        for (let i = 0; i < 2; i++) {
+          await send('Page.captureScreenshot', { format: 'jpeg', quality: 1 });
+          await send('Runtime.evaluate', { expression: `document.querySelector('iframe').contentDocument.getAnimations().forEach(a => { try { a.finish(); } catch {} })` });
+          await sleep(200);
+        }
         const shot = await send('Page.captureScreenshot', { format: 'png' });
         writeFileSync(join(out, j.name + '.png'), Buffer.from(shot.data, 'base64'));
       }
@@ -55,7 +63,9 @@ export async function shoot(base, root) {
       if (errors.length) process.exitCode = 1;
       ws.close();
       await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
-    }
+    };
+    // Four pages at a time: more would only wait for each other.
+    await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await take(jobs.shift()); }));
   } finally {
     child.removeAllListeners('exit');
     child.kill();
